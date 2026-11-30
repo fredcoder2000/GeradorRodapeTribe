@@ -58,7 +58,8 @@
     {"nome": "Zodiac", "arquivo": ""},
     {"nome": "Apsen", "arquivo": "apsen.png"},
     {"nome": "Mantecorp Farmasa", "arquivo": ""},
-    {"nome": "Libbs (símbolo)", "arquivo": "libbs-simbolo.png"}
+    {"nome": "Libbs (símbolo)", "arquivo": "libbs-simbolo.png"},
+    {"nome": "SBCM", "arquivo": "sbcm.png"}
   ],
 
   "templates": [
