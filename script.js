@@ -17,6 +17,7 @@
      8. Desenho no canvas e prévia
      9. Fonte Montserrat
     10. Exportação (PNG, 1920 × 1080 e PSD com artboards)
+   10b. Últimos rodapés (histórico dos 5 últimos downloads)
     11. Manifesto (logos.json) e logos locais do navegador
     12. Envio de logo (tratamento da imagem, salvar e baixar)
     13. Abas do painel lateral
@@ -345,8 +346,16 @@ function persist() {
    structural = true → redesenha também os cartões das seções. */
 function changed(structural) {
   persist();
+  if (typeof renderHistory === "function") scheduleHistory();
   if (structural) renderSecs();
   scheduleRender();
+}
+
+/* Atualiza o destaque “Em edição” do histórico sem pesar a cada tecla */
+let histTimer;
+function scheduleHistory() {
+  clearTimeout(histTimer);
+  histTimer = setTimeout(() => renderHistory(), 400);
 }
 
 /* Adiciona um logo à seção selecionada (clique na biblioteca) */
@@ -1035,6 +1044,7 @@ $("pngBtn").addEventListener("click", async () => {
   if (!current) return;
   await readyToExport();
   exportCanvas().toBlob(b => saveBlob(b, "rodape-" + stamp() + ".png"), "image/png");
+  saveHistory();
 });
 
 // Baixar 1920 × 1080
@@ -1042,6 +1052,7 @@ $("vidBtn").addEventListener("click", async () => {
   if (!current) return;
   await readyToExport();
   verticalCanvas().toBlob(b => saveBlob(b, "rodape-1920x1080-" + stamp() + ".png"), "image/png");
+  saveHistory();
 });
 
 /* Carrega uma biblioteca externa só quando for usada (PSD e ZIP são
@@ -1135,6 +1146,7 @@ $("psdBtn").addEventListener("click", async () => {
     zip.file(name + ".png", await new Promise(r => exportCanvas().toBlob(r, "image/png")));
     zip.file(name + "-1920x1080.png", await new Promise(r => video.toBlob(r, "image/png")));
     await saveBlob(await zip.generateAsync({ type: "blob" }), name + ".zip");
+    saveHistory();
   } catch (e) {
     console.error(e);
     toast("Não foi possível gerar o PSD. Verifique a conexão e tente de novo.", 4000);
@@ -1143,6 +1155,134 @@ $("psdBtn").addEventListener("click", async () => {
     btn.innerHTML = originalHTML;
   }
 });
+
+
+/* =====================================================================
+   10b. ÚLTIMOS RODAPÉS
+   A cada download (PNG, 1920 × 1080 ou PSD), guarda uma cópia das
+   seções e dos ajustes, com uma miniatura, no localStorage. Ficam só
+   os 5 mais recentes. Baixar de novo um rodapé igual não duplica:
+   ele só sobe para o topo. “Restaurar” devolve seções e ajustes.
+   ===================================================================== */
+const HISTORY_KEY = "rodape-historico-v1";
+const HISTORY_MAX = 5;
+let footHistory = [];
+try { footHistory = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]"); } catch (e) { footHistory = []; }
+if (!Array.isArray(footHistory)) footHistory = [];
+
+/* Chave de comparação: o mesmo rodapé gera o mesmo texto */
+const historyKey = st => JSON.stringify({ settings: st.settings, sections: st.sections.map(s => ({ title: s.title, logos: s.logos })) });
+
+/* Miniatura PNG pequena (até 360 px de largura) do rodapé atual */
+function historyThumb() {
+  const src = exportCanvas(), k = Math.min(1, 360 / src.width, 120 / src.height);
+  const c = document.createElement("canvas");
+  c.width = Math.max(1, Math.round(src.width * k));
+  c.height = Math.max(1, Math.round(src.height * k));
+  const ctx = c.getContext("2d");
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(src, 0, 0, c.width, c.height);
+  return c.toDataURL("image/png");
+}
+
+/* Grava a lista; se o navegador estiver sem espaço, descarta os mais antigos */
+function storeHistory() {
+  while (true) {
+    try { localStorage.setItem(HISTORY_KEY, JSON.stringify(footHistory)); return; }
+    catch (e) { if (footHistory.length <= 1) return; footHistory.pop(); }
+  }
+}
+
+/* Salva o rodapé atual no histórico (chamado após cada download) */
+function saveHistory() {
+  if (!current) return;
+  const key = historyKey(state);
+  footHistory = footHistory.filter(h => historyKey(h) !== key);
+  footHistory.unshift({
+    id: uid(),
+    date: Date.now(),
+    settings: JSON.parse(JSON.stringify(state.settings)),
+    sections: JSON.parse(JSON.stringify(state.sections)),
+    active: state.active,
+    size: current.W + " × " + current.H,
+    thumb: historyThumb()
+  });
+  footHistory = footHistory.slice(0, HISTORY_MAX);
+  storeHistory();
+  renderHistory();
+}
+
+/* Volta seções e ajustes de um rodapé salvo */
+function restoreHistory(h) {
+  state.settings = { ...DEFAULTS, ...JSON.parse(JSON.stringify(h.settings)) };
+  state.sections = JSON.parse(JSON.stringify(h.sections));
+  state.active = state.sections.some(s => s.id === h.active) ? h.active : (state.sections[0] || {}).id;
+  syncSettingsUI();
+  loadWeight();
+  changed(true);
+  renderHistory();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  toast("Rodapé de " + historyDate(h.date) + " restaurado.", 2200);
+}
+
+/* Data curta: “08/12 às 14:30” */
+function historyDate(t) {
+  const d = new Date(t), p = n => String(n).padStart(2, "0");
+  return p(d.getDate()) + "/" + p(d.getMonth() + 1) + " às " + p(d.getHours()) + ":" + p(d.getMinutes());
+}
+
+/* Desenha os cartões do histórico */
+function renderHistory() {
+  const box = $("hist");
+  if (!box) return;
+  box.textContent = "";
+  if (!footHistory.length) {
+    const p = document.createElement("p");
+    p.className = "hist-empty";
+    p.textContent = "Nenhum rodapé baixado ainda.";
+    box.append(p);
+    return;
+  }
+  const now = historyKey(state);
+  footHistory.forEach(h => {
+    const card = document.createElement("div");
+    const isCurrent = historyKey(h) === now;
+    card.className = "hist-card" + (isCurrent ? " current" : "");
+
+    const th = document.createElement("div");
+    th.className = "hist-th";
+    if (h.thumb) { const im = document.createElement("img"); im.src = h.thumb; im.alt = "Miniatura do rodapé"; th.append(im); }
+
+    // Resumo: nomes dos logos de cada seção
+    const names = h.sections.flatMap(s => s.logos.map(x => (lib.get(x.ref) || {}).name).filter(Boolean));
+    const meta = document.createElement("div");
+    meta.className = "hist-meta";
+    const b = document.createElement("b");
+    b.textContent = historyDate(h.date) + (h.size ? " · " + h.size + " px" : "");
+    const sp = document.createElement("span");
+    sp.textContent = names.length ? names.join(", ") : h.sections.reduce((n, s) => n + s.logos.length, 0) + " logos";
+    sp.title = sp.textContent;
+    meta.append(b, sp);
+
+    const act = document.createElement("div");
+    act.className = "hist-actions";
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "btn" + (isCurrent ? "" : " primary");
+    btn.textContent = isCurrent ? "Em edição" : "Restaurar";
+    btn.disabled = isCurrent;
+    btn.addEventListener("click", () => restoreHistory(h));
+    act.append(btn, iconButton("×", "Remover do histórico", () => {
+      footHistory = footHistory.filter(x => x.id !== h.id);
+      storeHistory();
+      renderHistory();
+    }));
+
+    card.append(th, meta, act);
+    box.append(card);
+  });
+}
 
 
 /* =====================================================================
@@ -1953,11 +2093,13 @@ renderLib();
 renderSecs();
 loadWeight();
 scheduleRender();
+renderHistory();
 loadManifest().then(() => {
   rebuildLib();
   renderTemplates();
   renderLib();
   renderSecs();
+  renderHistory();
   scheduleRender();
   // Chave salva? Confere em silêncio e reativa o modo administrador
   if (admin.token && admin.repo) verifyAdmin().catch(() => { admin.on = false; refreshAdminUI(); });
