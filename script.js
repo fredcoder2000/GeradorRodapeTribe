@@ -1015,7 +1015,26 @@ function verticalCanvas() {
   return c;
 }
 
-/* Data e hora para o nome do arquivo: AAAAMMDD-HHMM */
+/* Nome do arquivo baixado: "rodapé <marca> <farmas>"
+   • marca = sigla (campo "sigla" do logos.json) dos logos do grupo na
+     Realização. O TribeMD só aparece quando é o único logo do grupo:
+       TribeMD                    → "rodapé tribe Pfizer"
+       Hemomeeting + TribeMD      → "rodapé hemo Pfizer"
+       Oncologia Brasil + TribeMD → "rodapé obr Pfizer, Roche"
+   • farmas = todas as farmacêuticas do rodapé, na ordem em que aparecem. */
+function downloadName() {
+  const items = state.sections.flatMap(s => s.logos.map(x => ({ sec: s, l: lib.get(x.ref) }))).filter(x => x.l);
+  const isReal = s => slug(s.title || "").includes("realiza");
+  let grupo = items.filter(x => x.l.group === "grupo" && isReal(x.sec)).map(x => x.l);
+  if (!grupo.length) grupo = items.filter(x => x.l.group === "grupo").map(x => x.l);
+  if (grupo.length > 1) grupo = grupo.filter(l => l.id !== "g_tribemd");
+  const marcas = [...new Set(grupo.map(l => l.sigla || l.name))];
+  const farmas = [...new Set(items.filter(x => x.l.group === "farma").map(x => x.l.name))];
+  const name = ["rodapé", marcas.join(" "), farmas.join(", ")].filter(Boolean).join(" ");
+  return name.replace(/[\\/:*?"<>|]+/g, "-").replace(/\s+/g, " ").trim();
+}
+
+/* Data e hora: AAAAMMDD-HHMM */
 function stamp() {
   const d = new Date(), p = n => String(n).padStart(2, "0");
   return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + "-" + p(d.getHours()) + p(d.getMinutes());
@@ -1043,7 +1062,7 @@ async function readyToExport() {
 $("pngBtn").addEventListener("click", async () => {
   if (!current) return;
   await readyToExport();
-  exportCanvas().toBlob(b => saveBlob(b, "rodape-" + stamp() + ".png"), "image/png");
+  exportCanvas().toBlob(b => saveBlob(b, downloadName() + ".png"), "image/png");
   saveHistory();
 });
 
@@ -1051,7 +1070,7 @@ $("pngBtn").addEventListener("click", async () => {
 $("vidBtn").addEventListener("click", async () => {
   if (!current) return;
   await readyToExport();
-  verticalCanvas().toBlob(b => saveBlob(b, "rodape-1920x1080-" + stamp() + ".png"), "image/png");
+  verticalCanvas().toBlob(b => saveBlob(b, downloadName() + " 1920x1080.png"), "image/png");
   saveHistory();
 });
 
@@ -1069,11 +1088,11 @@ function loadScript(src, globalName) {
 }
 
 /* Baixar PSD: gera um .zip com
-     • rodape-XXXX.psd  → 2 artboards no mesmo arquivo:
+     • <nome>.psd  → 2 artboards no mesmo arquivo:
          1) “Rodapé W×H”        (o rodapé sozinho)
          2) “Vídeo 1920×1080”   (o quadro com o rodapé embaixo)
        cada uma com camadas separadas: Fundo, Linhas, Títulos, Logos
-     • rodape-XXXX.png e rodape-XXXX-1920x1080.png
+     • <nome>.png e <nome> 1920x1080.png  (nome: ver downloadName)
    Bibliotecas: ag-psd (escreve PSD) e JSZip (compacta). */
 $("psdBtn").addEventListener("click", async () => {
   if (!current) return;
@@ -1141,10 +1160,10 @@ $("psdBtn").addEventListener("click", async () => {
     const bytes = agPsd.writePsdUint8Array(psd, { generateThumbnail: true });
 
     // Compacta PSD + PNGs
-    const zip = new JSZip(), name = "rodape-" + stamp();
+    const zip = new JSZip(), name = downloadName();
     zip.file(name + ".psd", bytes);
     zip.file(name + ".png", await new Promise(r => exportCanvas().toBlob(r, "image/png")));
-    zip.file(name + "-1920x1080.png", await new Promise(r => video.toBlob(r, "image/png")));
+    zip.file(name + " 1920x1080.png", await new Promise(r => video.toBlob(r, "image/png")));
     await saveBlob(await zip.generateAsync({ type: "blob" }), name + ".zip");
     saveHistory();
   } catch (e) {
@@ -1309,7 +1328,7 @@ function applyManifest(m) {
 
   GROUP_LOGOS = (m.grupo || [])
     .filter(x => x && x.nome && x.arquivo)
-    .map(x => ({ id: gid(x.nome), name: x.nome, src: file("grupo", x.arquivo) }));
+    .map(x => ({ id: gid(x.nome), name: x.nome, sigla: x.sigla || "", src: file("grupo", x.arquivo) }));
 
   PHARMA_LOGOS = (m.farmaceuticas || [])
     .filter(x => x && x.nome)
