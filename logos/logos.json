@@ -60,7 +60,8 @@
     {"nome": "Mantecorp Farmasa", "arquivo": ""},
     {"nome": "Libbs (símbolo)", "arquivo": "libbs-simbolo.png"},
     {"nome": "SBCM", "arquivo": "sbcm.png"},
-    {"nome": "Omron", "arquivo": "omron.png"}
+    {"nome": "Omron", "arquivo": "omron.png"},
+    {"nome": "Be one", "arquivo": "be-one.png"}
   ],
 
   "templates": [
