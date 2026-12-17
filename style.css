@@ -1,3 +1,11 @@
+/* Tokens: vêm do RivatoolsTheme (v1/tokens.css). Abaixo só os aliases com os nomes usados neste CSS. */
+:root{
+  --surface:var(--s1); --surface-2:var(--s2); --surface-3:var(--s3); --ink:var(--fg); --line-2:var(--line2);
+  --brand:var(--accent); --brand-hover:var(--accent-2); --brand-2:var(--accent-b); --brand-soft:var(--wash); --on-brand:var(--accent-fg);
+  --sel:var(--fg); --on-sel:var(--accent-fg); --danger:var(--red);
+  --check-a:#1a1b22; --check-b:#23242d;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
 /* =====================================================================
    GERADOR DE RODAPÉ DE LOGOS — style.css
    ---------------------------------------------------------------------
@@ -24,36 +32,7 @@
    Observação: o rodapé exportado NÃO usa estas variáveis; as cores
    dele vêm dos Ajustes (script.js → state.settings).
    ===================================================================== */
-:root {
-  --bg: #0e100f;          /* fundo da página */
-  --surface: #151716;     /* painéis e cartões */
-  --surface-2: #1c1e1d;   /* campos e áreas internas */
-  --surface-3: #252826;   /* hover */
-  --ink: #fffce1;         /* texto principal (creme) */
-  --muted: #a8a593;       /* texto secundário */
-  --dim: #6f6d62;
-  --line: rgba(255, 252, 225, .09);   /* bordas finas */
-  --line-2: rgba(255, 252, 225, .16); /* bordas de botões e campos */
-  --brand: #0ae448;       /* verde: botões, seleção, ícones */
-  --brand-hover: #3bff70;
-  --brand-2: #0ae448;     /* foco */
-  --brand-soft: rgba(10, 228, 72, .08); /* área de soltar ativa */
-  --on-brand: #0e100f;    /* texto sobre o verde */
-  --sel: #fffce1;         /* item selecionado (pílula creme) */
-  --on-sel: #0e100f;
-  --danger: #ff6b6b;
-  --check-a: #1a1c1b;     /* xadrez da transparência */
-  --check-b: #222523;
-  --r: 22px; --r2: 14px;
-  --font: "Inter Tight", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --ease: cubic-bezier(.22, 1, .36, 1);
-  color-scheme: dark;
-
-  /* Áreas seguras do celular (notch / barra inferior) */
-  box-sizing: border-box;
-  padding-top: env(safe-area-inset-top, 0px);
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-}
+/* tokens: ver RivatoolsTheme v1/tokens.css */
 ::selection { background: var(--brand); color: var(--on-brand); }
 
 
@@ -71,7 +50,7 @@ body {
   font-size: 14px;
   line-height: 1.5;
   background-image:
-    radial-gradient(1100px 480px at 85% -10%, rgba(10, 228, 72, .09), transparent 60%),
+    radial-gradient(1100px 480px at 85% -10%, rgba(var(--accent-rgb), .09), transparent 60%),
     radial-gradient(900px 420px at -10% 110%, rgba(157, 149, 255, .08), transparent 60%);
   background-attachment: fixed;
 }
@@ -173,7 +152,7 @@ hr.sep { border: 0; border-top: 1px solid var(--line); margin: 4px 0; width: 100
   border-radius: 12px;
   background: var(--surface-2);
 }
-.search:hover { border-color: rgba(255, 252, 225, .3); }
+.search:hover { border-color: var(--line3); }
 
 /* Filtros (Todos, Grupo, Farmacêuticas, Enviados) */
 .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -235,7 +214,7 @@ hr.sep { border: 0; border-top: 1px solid var(--line); margin: 4px 0; width: 100
 
 /* Bloco “+ Novo logo” (primeiro da grade) */
 .tile.add {
-  border: 1.5px dashed rgba(10, 228, 72, .5);
+  border: 1.5px dashed rgba(var(--accent-rgb), .5);
   background: var(--brand-soft);
   color: var(--brand);
   flex-direction: column;
@@ -256,7 +235,7 @@ hr.sep { border: 0; border-top: 1px solid var(--line); margin: 4px 0; width: 100
 .tile .adm button {
   flex: 1; border: 0; border-radius: 6px; padding: 4px 0;
   font-size: 10.5px; font-weight: 700; cursor: pointer;
-  background: #0e100f; color: #fffce1;
+  background: var(--accent-fg); color: var(--fg);
 }
 .tile .adm button.rm { background: rgba(217, 54, 54, .12); color: #d93636; }
 .tile .adm button.rm.confirm { background: #b3261e; color: #fff; }
@@ -282,13 +261,13 @@ hr.sep { border: 0; border-top: 1px solid var(--line); margin: 4px 0; width: 100
 .tile .cut {
   position: absolute; top: 3px; left: 3px;
   width: 24px; height: 24px; border: 0; border-radius: 6px;
-  background: rgba(14, 16, 15, .08); color: #0e100f;
+  background: rgba(14, 16, 15, .08); color: var(--accent-fg);
   display: none; align-items: center; justify-content: center;
   cursor: pointer; padding: 0;
 }
 .tile .cut .i { width: 14px; height: 14px; }
 .tile:hover .cut, .tile:focus-within .cut { display: flex; }
-.tile .cut:hover { background: #0e100f; color: #0ae448; }
+.tile .cut:hover { background: var(--accent-fg); color: var(--accent); }
 
 /* Janela de recorte: mais larga e com xadrez de transparência */
 dialog.wide { width: min(600px, 94vw); }
@@ -341,7 +320,7 @@ dialog.wide { width: min(600px, 94vw); }
 .btn:hover { border-color: var(--ink); transform: translateY(-1px); }
 .btn:active { transform: none; }
 .btn.primary { background: var(--brand); border-color: var(--brand); color: var(--on-brand); font-weight: 700; }
-.btn.primary:hover { background: var(--brand-hover); border-color: var(--brand-hover); box-shadow: 0 8px 28px rgba(10, 228, 72, .28); }
+.btn.primary:hover { background: var(--brand-hover); border-color: var(--brand-hover); box-shadow: 0 8px 28px rgba(var(--accent-rgb), .28); }
 .btn:disabled { opacity: .38; cursor: not-allowed; transform: none; box-shadow: none; }
 .btn .i { width: 16px; height: 16px; }
 
@@ -551,7 +530,7 @@ body::before {
   transition: border-color .2s, box-shadow .2s;
   display: flex; flex-direction: column; gap: 10px;
 }
-.sec.active { border-color: var(--brand); box-shadow: 0 0 0 1px var(--brand), 0 10px 34px rgba(10, 228, 72, .12); }
+.sec.active { border-color: var(--brand); box-shadow: 0 0 0 1px var(--brand), 0 10px 34px rgba(var(--accent-rgb), .12); }
 
 /* Linha de cima: título editável + mover (‹ ›) + excluir (×) */
 .sec-top { display: flex; gap: 6px; align-items: center; }
@@ -618,7 +597,7 @@ select, .txt {
   background: var(--surface);
   transition: border-color .2s;
 }
-select:hover, .txt:hover { border-color: rgba(255, 252, 225, .3); }
+select:hover, .txt:hover { border-color: var(--line3); }
 select:focus, .txt:focus { border-color: var(--brand); outline: none; }
 .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
@@ -666,7 +645,7 @@ dialog::backdrop { background: rgba(8, 9, 10, .7); backdrop-filter: blur(4px); }
   padding: 22px;
   text-align: center;
   cursor: pointer;
-  background: radial-gradient(400px 200px at 50% 40%, rgba(10, 228, 72, .07), transparent), var(--bg);
+  background: radial-gradient(400px 200px at 50% 40%, rgba(var(--accent-rgb), .07), transparent), var(--bg);
   transition: border-color .2s, background .2s;
 }
 .drop-file:hover { border-color: var(--brand); }
