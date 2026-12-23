@@ -1,54 +1,42 @@
-# Gerador de rodapé de logos
+# Gerador de Rodapé
 
-Site estático para montar rodapés de logos (Realização, Patrocínio, Apoio educacional) e baixar em PNG transparente, quadro 1920 × 1080 e PSD com artboards.
+Monta rodapés de logos (Realização, Patrocínio, Apoio educacional) e baixa em PNG transparente, quadro 1920 × 1080 e PSD com artboards. Versão sem marca: os logos que vêm junto são só exemplos.
 
-## Estrutura
+## Banco de logos
 
+**Neste navegador (sem configurar nada).** Os logos enviados pelo site ficam no IndexedDB do navegador de quem enviou, e não saem do computador. Limpar os dados do navegador apaga esses logos.
+
+**No GitHub (para todos).** O arquivo `logos/logos.json` e as pastas `logos/marcas/` e `logos/patrocinadores/` são o banco compartilhado. Para gravar pelo próprio site:
+
+1. No GitHub, abra **Settings › Developer settings › Fine-grained tokens** e crie uma chave com acesso só a este repositório e a permissão **Contents: Read and write**.
+2. No gerador, abra **Área do administrador**, confira o repositório e a branch, cole a chave e conecte.
+
+Cada logo publicado, trocado ou removido vira um commit. A chave fica só no navegador de quem conectou: nunca a coloque nos arquivos do site.
+
+Também dá para editar à mão: coloque o PNG na pasta e inclua uma linha em `logos/logos.json`:
+
+```json
+{"nome": "Nova empresa", "arquivo": "nova-empresa.png"}
 ```
-index.html                  página
-style.css                   visual
-script.js                   funcionamento
-logos/logos.json            lista de logos e templates (editar aqui)
-logos/grupo/                PNGs dos logos do grupo
-logos/farmaceuticas/        PNGs dos logos das farmacêuticas
+
+Use `"arquivo": ""` para reservar uma vaga sem logo.
+
+## Cores e templates
+
+Cada item de `"templates"` vira um botão no topo. Com `"cor"`, o botão muda a cor dos títulos e só troca o logo se ele ainda for o de exemplo. Sem `"cor"`, preenche a seção Realização com os logos da lista.
+
+```json
+{"nome": "Roxo", "realizacao": ["Marca roxa"], "cor": "#563f99"}
 ```
+
+## Colocar a sua identidade
+
+- **Nome e ícones:** `index.html` e a pasta `img/`.
+- **Cores da interface:** `tema/tokens.css`.
+- **Atalhos de cor do rodapé:** `PALETTE`, no começo de `script.js`.
 
 ## Publicar no GitHub Pages
 
-1. Envie todos os arquivos para a raiz de um repositório público.
-2. Em **Settings → Pages → Build and deployment**, escolha **Deploy from a branch**, branch `main`, pasta `/ (root)` e clique em **Save**.
-3. Em 1–2 minutos o site fica em `https://SEU-USUARIO.github.io/NOME-DO-REPOSITORIO/`.
+Em **Settings › Pages**, escolha **Deploy from a branch**, a branch publicada e a pasta `/ (root)`. Não há build nem dependências para instalar. Contas gratuitas do GitHub só publicam o Pages de repositórios públicos.
 
-## Área do administrador
-
-O administrador publica, troca e remove logos pelo próprio site, em **Área do administrador** (rodapé da biblioteca), usando uma chave do GitHub (fine-grained token) com permissão **Contents: Read and write** só neste repositório. Cada publicação vira um commit com o PNG e o `logos.json` atualizado. A chave fica salva apenas no navegador do administrador.
-
-## Adicionar um logo manualmente
-
-1. Coloque o PNG (fundo transparente, nome sem acentos e sem espaços) em `logos/farmaceuticas/` ou `logos/grupo/`.
-2. Em `logos/logos.json`, inclua uma linha na lista certa:
-
-```json
-{"nome": "Novo Laboratório", "arquivo": "novo-laboratorio.png"},
-```
-
-Cada item é separado por vírgula; o último item da lista não leva vírgula.
-Para uma vaga sem logo ainda, use `"arquivo": ""`.
-
-## Templates
-
-No bloco `"templates"` do `logos.json`, cada template lista os logos da seção Realização pelo nome:
-
-```json
-{"nome": "Hemomeeting", "realizacao": ["Hemomeeting", "TribeMD"]}
-```
-
-## Testar no computador
-
-O site precisa ser aberto por um endereço `http` (não com duplo clique). Na pasta do projeto:
-
-```
-python -m http.server
-```
-
-e abra `http://localhost:8000`.
+Para testar no computador, rode `python -m http.server` nesta pasta e abra `http://localhost:8000`. Com duplo clique no arquivo, o navegador bloqueia a leitura dos dados.
